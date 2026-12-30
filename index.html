@@ -276,7 +276,7 @@ body.gated .gate{opacity:1}body.gated{cursor:pointer}body.gated .load{width:92px
 const $=id=>document.getElementById(id), R=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a), TAU=Math.PI*2;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const buzz=()=>{}; /* вибрация убрана по просьбе, вызовы ничего не делают */
 function show(id){document.querySelectorAll('.scene').forEach(s=>s.classList.toggle('on',s.id===id))}
 
 /* ---------- звук и музыка: w3/sound.js ---------- */
