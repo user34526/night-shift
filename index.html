@@ -2,21 +2,41 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1428">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Камилла, тебе открытка">
 <meta property="og:description" content="Открывай со звуком">
 <title>Камилле</title>
+<script>/* Экран не увеличивается: ни от быстрых тапов, ни от щипка двумя пальцами. Сами нажатия при этом не теряются.
+   Обычный скрипт, вставляется в начало страницы до всего остального. */
+(function () {
+  var d = document, opt = { passive: false, capture: true }, stop = function (e) { if (e.cancelable) e.preventDefault(); };
+  /* щипок на iPhone: user-scalable там не действует, работает только это */
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { d.addEventListener(t, stop, opt); });
+  d.addEventListener('dblclick', stop, opt);
+  /* второй быстрый тап браузер понимает как "увеличить". Отменяем его и сами отдаём странице обычное нажатие */
+  var last = 0, sx = 0, sy = 0;
+  d.addEventListener('touchstart', function (e) { var t = e.changedTouches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true, capture: true });
+  d.addEventListener('touchend', function (e) {
+    var n = Date.now(), quick = n - last < 500, t = e.changedTouches[0]; last = n; if (!quick || !e.cancelable) return; e.preventDefault();
+    if (e.touches.length || Math.abs(t.clientX - sx) > 14 || Math.abs(t.clientY - sy) > 14) return; /* это было движение, а не нажатие */
+    var el = d.elementFromPoint(t.clientX, t.clientY); if (el && (el === e.target || el.contains(e.target) || e.target.contains(el))) e.target.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window, detail: 1, clientX: t.clientX, clientY: t.clientY }));
+  }, opt);
+  /* если увеличение всё же случилось, сами возвращаем обычный размер */
+  var v = window.visualViewport, m = d.querySelector('meta[name=viewport]'), k = 0, tm;
+  if (v && m) v.addEventListener('resize', function () { if (v.scale < 1.02) return; clearTimeout(tm); tm = setTimeout(function () { if (v.scale >= 1.02) m.content = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1.000' + (k = k % 9 + 1) + ', user-scalable=no, viewport-fit=cover'; }, 250); });
+})();
+</script>
 <style>
 :root{
   --night:#0d1428; --night2:#1b2747; --cream:#f7eedd; --lamp:#ffc983; --berry:#d2354b;
   --mint:#9be3c6; --ink:#24335e; --paper:#fbf5e8;
   --hand:'Marck',cursive; --ui:'Golos',system-ui,sans-serif;
 }
-*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:none}
 html,body{height:100%;overflow:hidden;background:var(--night);overscroll-behavior:none}
-body{font-family:var(--ui);color:var(--cream);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body{font-family:var(--ui);color:var(--cream);user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--lamp);outline-offset:4px}
 canvas.full{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
